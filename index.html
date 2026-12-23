@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Pet Buddy</title>
-<meta name="claude:search" content="A cozy virtual pet game. Choose a cat, a dog, a hamster or a rabbit, name it, then feed it, throw a ball to play fetch, pet it and let it sleep while keeping its hunger, happiness and energy up. Cartoon room drawn on a canvas; similar to Tamagotchi or a pet sim.">
+<meta name="claude:search" content="A cozy virtual pet game. Choose a cat, a dog, a hamster, a rabbit or a turtle, name it, then feed it, throw a ball to play fetch, pet it and let it sleep while keeping its hunger, happiness and energy up. Cartoon room drawn on a canvas; similar to Tamagotchi or a pet sim.">
 <style>
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
@@ -24,7 +24,7 @@
   #pick{position:fixed;inset:0;background:#fdf1e3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:5}
   #pick.hide{display:none}
   .choices{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-  .choices button{width:100px;padding:16px;font-size:18px;background:#fff;color:#4a3426;border:3px solid #4a3426}
+  .choices button{width:90px;padding:16px;font-size:18px;background:#fff;color:#4a3426;border:3px solid #4a3426}
   .choices button.sel{background:#ffd9b0}
   #name{font:inherit;padding:10px;border-radius:10px;border:3px solid #4a3426;text-align:center;width:200px}
   #go{background:#4caf7a;padding:12px 28px;font-size:18px}
@@ -39,6 +39,7 @@
     <button id="pd">🐶<br>Dog</button>
     <button id="ph">🐹<br>Hamster</button>
     <button id="pr">🐰<br>Rabbit</button>
+    <button id="pt">🐢<br>Turtle</button>
   </div>
   <input id="name" maxlength="12" placeholder="Name your pet">
   <button id="go">Adopt!</button>
@@ -95,17 +96,17 @@ function say(t) { $('msg').textContent = t; }
 function start() {
   $('pick').classList.add('hide');
   kind = save.type;
-  $('title').textContent = save.name + ' the ' + ({ cat: 'Cat', dog: 'Dog', hamster: 'Hamster', rabbit: 'Rabbit' })[kind];
+  $('title').textContent = save.name + ' the ' + ({ cat: 'Cat', dog: 'Dog', hamster: 'Hamster', rabbit: 'Rabbit', turtle: 'Turtle' })[kind];
   say('Say hi to ' + save.name + '!');
 }
 
 // ---------- picker ----------
 let choice = 'cat';
-[['pc', 'cat'], ['pd', 'dog'], ['ph', 'hamster'], ['pr', 'rabbit']].forEach(([id, k]) => {
-  $(id).onclick = () => { choice = k; ['pc', 'pd', 'ph', 'pr'].forEach(i => $(i).classList.toggle('sel', i === id)); };
+[['pc', 'cat'], ['pd', 'dog'], ['ph', 'hamster'], ['pr', 'rabbit'], ['pt', 'turtle']].forEach(([id, k]) => {
+  $(id).onclick = () => { choice = k; ['pc', 'pd', 'ph', 'pr', 'pt'].forEach(i => $(i).classList.toggle('sel', i === id)); };
 });
 $('go').onclick = () => {
-  const n = $('name').value.trim() || ({ cat: 'Whiskers', dog: 'Buddy', hamster: 'Peanut', rabbit: 'Clover' })[choice];
+  const n = $('name').value.trim() || ({ cat: 'Whiskers', dog: 'Buddy', hamster: 'Peanut', rabbit: 'Clover', turtle: 'Shelly' })[choice];
   save = { type: choice, name: n, hunger: 70, happy: 70, energy: 90, t: Date.now() };
   persist(); start();
 };
@@ -140,7 +141,7 @@ function petIt() {
   setState('happy', 1.4);
   save.happy = clamp(save.happy + 6);
   for (let i = 0; i < 3; i++) hearts.push({ x: pet.x + (Math.random() - .5) * 50, y: pet.y - (kind === 'hamster' ? 60 : 90), a: 1 });
-  say({ cat: 'Purrrr...', dog: 'Woof woof!', hamster: 'Squeak squeak!', rabbit: 'Nose twitch... 💕' }[kind]);
+  say({ cat: 'Purrrr...', dog: 'Woof woof!', hamster: 'Squeak squeak!', rabbit: 'Nose twitch... 💕', turtle: 'Slow happy blink...' }[kind]);
 }
 
 function throwBall(x) {
@@ -199,7 +200,7 @@ function update(dt) {
     else if (bowl <= 0 && pet.state === 'idle' && Math.random() < dt * 0.25) pet.tx = 80 + Math.random() * 400;
     const dx = pet.tx - pet.x;
     if (Math.abs(dx) > 6) {
-      speed = (ball ? 220 : 90) * Math.sign(dx);
+      speed = (ball ? 220 : 90) * (kind === 'turtle' ? 0.5 : 1) * Math.sign(dx);
       pet.x += speed * dt; pet.dir = Math.sign(dx); pet.step += dt * (ball ? 16 : 9);
     } else if (ball && ball.rest) {
       ball = null; setState('happy', 1.6);
@@ -229,7 +230,8 @@ const COL = {
   cat: { body: '#f0a04b', belly: '#fff0d6', dark: '#c97a28' },
   dog: { body: '#c8935a', belly: '#f6e3c8', dark: '#7a4a24' },
   hamster: { body: '#e6b877', belly: '#fff4e0', dark: '#b97f3e' },
-  rabbit: { body: '#e9e4de', belly: '#ffffff', dark: '#b9aea2' }
+  rabbit: { body: '#e9e4de', belly: '#ffffff', dark: '#b9aea2' },
+  turtle: { body: '#7dbf6a', belly: '#e8dca8', dark: '#3f7d3a' }
 };
 
 function ell(x, y, rx, ry, c) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }
@@ -260,6 +262,7 @@ function drawPet() {
   g.scale(d, 1);
   if (kind === 'hamster') { drawHamster(c, bob); g.restore(); return; }
   if (kind === 'rabbit') { drawRabbit(c); g.restore(); return; }
+  if (kind === 'turtle') { drawTurtle(c); g.restore(); return; }
   ell(0, 22, 62, 10, 'rgba(0,0,0,.18)');          // shadow
 
   if (pet.sleeping) {
@@ -399,6 +402,36 @@ function drawRabbit(c) {
   g.restore();
 }
 
+function drawTurtle(c) {
+  ell(0, 24, 58, 8, 'rgba(0,0,0,.18)');
+  const walk = pet.speed ? Math.sin(pet.step * 0.6) * 6 : 0;
+  const asleep = pet.sleeping;
+  if (!asleep) { ell(-30 + walk, 20, 12, 9, c.belly); ell(30 - walk, 20, 12, 9, c.belly); ell(-8 - walk, 22, 11, 8, c.belly); ell(14 + walk, 22, 11, 8, c.belly); }
+  const eat = pet.state === 'eat' ? 14 : 0;
+  if (!asleep) {
+    ell(-62, 14, 8, 4, c.belly);
+    const hx = 56 + Math.sin(time * 1.5) * 2 + eat * 0.3;
+    ell(44, 0, 18, 12, c.belly);
+    g.save(); g.translate(hx, -6 + eat);
+    ell(0, 0, 20, 17, c.belly);
+    const blink = (time % 5) < 0.2 || pet.state === 'happy';
+    if (blink) { g.strokeStyle = '#2b1b10'; g.lineWidth = 3; g.beginPath(); g.arc(8, -4, 4, Math.PI, 0); g.stroke(); }
+    else { ell(8, -4, 4, 5, '#2b1b10'); ell(9, -5.5, 1.5, 1.5, '#fff'); }
+    g.strokeStyle = '#2b1b10'; g.lineWidth = 2; g.beginPath(); g.arc(8, 4, 7, 0.2, Math.PI - 0.5); g.stroke();
+    g.restore();
+  } else {
+    ell(40, 6, 14, 10, c.belly);
+    g.strokeStyle = '#2b1b10'; g.lineWidth = 3; g.beginPath(); g.arc(44, 4, 4, 0.2, 2.9); g.stroke();
+    g.save(); g.scale(pet.dir, 1); g.fillStyle = '#4a6fa5'; g.font = 'bold 20px sans-serif';
+    const z = (time * 1.5) % 3; g.globalAlpha = 1 - z / 3; g.fillText('Z', 44 * pet.dir, -46 - z * 16); g.restore(); g.globalAlpha = 1;
+  }
+  g.fillStyle = c.dark; g.beginPath(); g.ellipse(0, 6, 54, 12, 0, 0, 7); g.fill();
+  g.fillStyle = c.body; g.beginPath(); g.ellipse(0, 4, 52, 40, 0, Math.PI, 0); g.fill();
+  g.strokeStyle = c.dark; g.lineWidth = 3;
+  g.beginPath(); g.arc(0, 4, 52, Math.PI, 0); g.stroke();
+  [[0, -22, 14, 11], [-28, -12, 11, 9], [28, -12, 11, 9]].forEach(([x, y, rx, ry]) => { g.globalAlpha = .55; ell(x, y, rx, ry, c.dark); g.globalAlpha = 1; });
+}
+
 function drawExtras() {
   if (ball) {
     ell(ball.x, ball.y + 14, 12, 4, 'rgba(0,0,0,.2)');
@@ -412,7 +445,7 @@ function drawExtras() {
   if (save && !pet.sleeping) {
     let m = '';
     if (save.hunger < 25) m = '🍖'; else if (save.happy < 25) m = '😿'; else if (save.energy < 20) m = '💤';
-    if (m) { g.font = '28px sans-serif'; g.fillText(m, pet.x - 14, pet.y - (kind === 'hamster' ? 85 : kind === 'rabbit' ? 150 : 130)); }
+    if (m) { g.font = '28px sans-serif'; g.fillText(m, pet.x - 14, pet.y - (kind === 'hamster' ? 85 : kind === 'rabbit' ? 150 : kind === 'turtle' ? 80 : 130)); }
   }
 }
 
