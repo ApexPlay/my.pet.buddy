@@ -1,0 +1,8 @@
+{
+  "name": "my-pet-buddy",
+  "version": "1.0.0",
+  "description": "A cat, dog, hamster, rabbit, turtle or bird that lives in your browser or on your desktop.",
+  "main": "electron/main.js",
+  "scripts": { "desktop": "electron ." },
+  "devDependencies": { "electron": "^33.0.0" }
+}
